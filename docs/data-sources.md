@@ -6,6 +6,25 @@
 > 卫星云图（Himawari-9 / GOES-19）与区域数值模拟（WPS/WRF）已按用户要求移除，
 > 不再是数据来源；相关适配器、数据集与磁盘数据均已删除。
 
+## 数据来源速览
+
+| 来源 | 图层 / 用途 | 分辨率 / 时效 | 更新频率 | 配置 |
+|---|---|---|---|---|
+| NOAA GFS | 全球风、温、湿、压、降水、云、CAPE/CIN 等 | 0.25°，默认 36h | 约 4–5h | 无需 key |
+| ECMWF IFS | 云分层、100m 风、水汽、辐射等 | 0.25° | 每日 | 无需 key |
+| NOAA HRRR | 美国 3km 高分辨率 LOD | 3km，CONUS | 每小时 | 无需 key |
+| GFS-Wave / OISST | 波高/周期/波向、日海温 | 0.25° / 0.5° | 6h / 日（滞后约两周） | 无需 key |
+| CAMS via Open-Meteo | AOD / 沙尘 / PM2.5 | 5° 降采样可视化 | 小时 | 无需 key，公共配额可能 429 |
+| GEFS | 集合均值 / 离散度 / 概率 | 0.5° | 约 6h | 无需 key |
+| AWC METAR / NDBC | 机场观测、海洋浮标 | 站点 | 约 30min | 无需 key |
+| OpenAQ | 地面空气质量站 | 站点 | 小时 | 需 `EARTHSIM_OPENAQ_API_KEY` |
+| USGS / OpenSky / NHC / CAMS | 地震、航班、气旋、日冕物质抛射 | 事件 | 分钟至小时 | 无需 key |
+| GDACS / EONET / FIRMS | 灾害预警、自然事件、火点 | 事件 | 小时至日 | FIRMS 需 `EARTHSIM_FIRMS_MAP_KEY` |
+| CelesTrak | 卫星 TLE、轨道与视锥 | TLE | 约 2h | 无需 key，上游可能 503 |
+| Natural Earth / WRI / OpenFlights / World Bank | 河流、电厂、航线、海运密度、火山、板块、海缆 | 静态资产 | 随仓库更新 | 无需 key |
+
+完整访问记录、样本校验和与复跑命令见下文各节。
+
 ## 通用复跑方式
 
 ```bash

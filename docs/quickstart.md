@@ -1,97 +1,103 @@
-# 启动与操作手册
+# Quick Start / 启动与操作手册
 
-本产品是**本地三维地球天气工作台**：全球预报图层 + 实时事件/空间天气 + 机场观测。
-项目只接入真实上游，不提供演示/模拟模式。
-区域模拟（WPS/WRF）、卫星云图图层（Himawari/GOES）及对应 UI 入口已移除。
+EarthSim 是一个**本地三维地球天气工作台**：全球预报图层 + 实时事件/空间天气 + 机场观测 + 静态专题图层。项目只接入真实公开数据源，不提供演示模式。
 
-## 1. Windows 11 本机（不依赖 Docker，验证最快）
+区域物理模拟（WPS/WRF）与卫星云图图层已移除。
 
-1. Python 3.11+，安装依赖：`python -m pip install -e .`（需 fastapi/uvicorn/pydantic/httpx/numpy/pytest，
-   解码需 eccodes；可选 satpy/rasterio）。
-2. 进入 `backend/` 后启动 API（同时托管已构建的前端静态文件）：
-
-   ```powershell
-   cd backend
-   python -m earthsim.cli doctor                 # catalog 应为 ok
-   python -m uvicorn earthsim.api.app:app --host 127.0.0.1 --port 8080
-   ```
-
-3. 浏览器打开 <http://localhost:8080>，右上角显示「● 在线」。
-4. 前端热更新开发：`cd apps/web; npm install; npm run dev`，访问 5173，`/api` 自动代理到 8080；
-   生产构建 `npm run build` 写入 `apps/web/dist`，由 FastAPI 同源托管。
-
-> Windows 无 `/data` 时数据自动写入仓库下 `.local-data/`（不会写入 C:\）。
-
-## 2. Docker Desktop / WSL 2
-
-推荐在 WSL Linux 家目录克隆仓库，大文件与 SQLite 留在 Linux 本地卷。
+## 1. 最快路径：Docker Compose（WSL 2 / Linux）
 
 ```bash
+git clone https://github.com/younggis/earthsim-3d-weather.git
+cd earthsim-3d-weather
 cp .env.example .env
-docker compose config
+docker compose config          # 检查配置
 docker compose up -d --build
-docker compose ps
-docker compose logs -f ingest-worker
 curl -fsS http://localhost:8080/api/v1/health
 ```
 
-- `api` 只绑定宿主机 `127.0.0.1:8080`，与前端静态文件同源。
-- `ingest-worker` 随 api 默认启动；各源定时并发采集，慢源不阻塞其它源，同源在途任务去重。
-- 修改 `.env` 后 `docker compose up -d` 重建受影响容器；数据卷 `earth_data` 保留。
+打开 <http://localhost:8080>。右上角显示「● 在线」；如果初次进入没有数据，说明采集还在进行或上游暂不可用。
 
-## 3. 刷新与数据源
+常用采集命令：
 
-后台定时采集；可在左侧面板点「刷新 GFS / 刷新站点 / 刷新体积云」，或用 CLI：
+```bash
+docker compose exec ingest-worker python -m earthsim.cli sources probe
+docker compose exec ingest-worker python -m earthsim.cli sources refresh --source noaa_gfs
+docker compose exec ingest-worker python -m earthsim.cli sources refresh --source awc_metar
+docker compose exec ingest-worker python -m earthsim.cli sources refresh --source gfs_volume
+docker compose exec ingest-worker python -m earthsim.cli sources refresh --source realtime_all
+```
 
-  ```bash
-  python -m earthsim.cli sources probe
-  python -m earthsim.cli sources refresh --source noaa_gfs
-  python -m earthsim.cli sources refresh --source awc_metar
-  python -m earthsim.cli sources refresh --source gfs_volume
-  python -m earthsim.cli sources refresh --source ecmwf_ifs
-  python -m earthsim.cli sources refresh --source realtime_all
-python -m earthsim.cli sources refresh --source gdacs
-python -m earthsim.cli sources refresh --source eonet
-python -m earthsim.cli sources refresh --source noaa_wave
-python -m earthsim.cli sources refresh --source noaa_oisst
-# CAMS 全球大气成分（受上游配额限制，可稍后复跑）
-python -m earthsim.cli sources refresh --source cams
-python -m earthsim.cli sources refresh --source noaa_gefs
-# 可选：设置 EARTHSIM_FIRMS_MAP_KEY 后刷新 NASA FIRMS 全球火点
-python -m earthsim.cli sources refresh --source nasa_firms
-  ```
+- `api` 只绑定宿主机 `127.0.0.1:8080`，与前端同源。
+- `ingest-worker` 随 api 启动，各源定时并发采集；慢源不阻塞快源，同源在途任务去重。
+- 修改 `.env` 后执行 `docker compose up -d` 重建受影响容器；数据卷 `earth_data` 保留。
 
-- 429/503 使用有界退避与 Retry-After；批次不完整只写候选，活动快照不切换。
-- 新鲜度：`GET /api/v1/data-status` 给出每源 state（live/stale/missing）、fresh、age_minutes；
-  界面左侧「实时数据源」列出各数据集状态与时间戳，并汇总实时事件（Kp、太阳风、Bz）。
-- 实时事件开关：极光、太阳风、地震、航班、气旋、CME，以及 GDACS/EONET 全球灾害、FIRMS 火点、全球气旋轨迹；数据每 60s 自动刷新。
+## 2. Windows 11 本机（不依赖 Docker）
 
-## 4. 常见诊断
+需要 Python 3.11+（fastapi / uvicorn / pydantic / httpx / numpy / pytest；解码预报可选 eccodes）。
+
+```powershell
+python -m pip install -e .
+python -m earthsim.cli doctor          # catalog 应为 ok
+cd backend
+python -m uvicorn earthsim.api.app:app --host 127.0.0.1 --port 8080
+```
+
+另开一个终端抓取首批数据：
+
+```powershell
+python -m earthsim.cli sources refresh --source noaa_gfs
+python -m earthsim.cli sources refresh --source awc_metar
+```
+
+浏览器打开 <http://localhost:8080>。Windows 无 `/data` 时数据自动写入仓库下 `.local-data/`。
+
+## 3. 前端热更新开发
+
+```bash
+cd apps/web
+npm install
+npm run dev          # http://127.0.0.1:5173，/api 自动代理到 8080
+npm test             # Vitest
+npm run build        # 产物写入 apps/web/dist，由 FastAPI 同源托管
+```
+
+## 4. 进入之后看什么
+
+1. **默认图层**：10 m 风 + 风粒子/GPU/拖尾（切换图层会自动关闭上一层专属特效）。
+2. **左侧图层面板**：预报图层、显示设置、观测与事件、静态专题图层、视觉特效、实时数据源。
+3. **点击地球**：右侧显示当前图层的点位数值与全部时效曲线（`/api/v1/sample`）。
+4. **时间轴**：播放/倍率/缺帧提示；太阳直射点按真实 UTC 每帧计算。
+5. **推荐组合**：夜间灯光 + 海运黄金航道 + 航线流光；或高清瓦片 + HRRR 3km 看区域细节。
+
+## 5. 可选数据源配置
+
+| 数据源 | 配置 | 说明 |
+|---|---|---|
+| OpenAQ 空气质量 | `EARTHSIM_OPENAQ_API_KEY` | 需要免费 key；未配置时界面给出提示 |
+| NASA FIRMS 火点 | `EARTHSIM_FIRMS_MAP_KEY` | 需要免费 MAP_KEY；未配置时 EONET 野火仍可用 |
+| CAMS 空气质量 | 无需 key | Open-Meteo 公共配额可能返回 429，稍后重试 |
+| CelesTrak 卫星 | 无需 key | 上游 503 时会使用上次持久化的 TLE |
+
+## 6. 常见诊断
 
 | 表现 | 处理 |
 |---|---|
 | 地球在、天气无数据 | 看 `/api/v1/sources` 与活动快照；执行 `sources refresh --source noaa_gfs` |
-| GFS 最近周期 404 | `sources probe` 看候选周期；回退上一完整批次；检查 lead hour 与路径 |
+| GFS 最近周期 404 | `sources probe` 看候选周期；回退上一完整批次；检查 lead hour |
 | 上游 429/503 | 看 source details 的 Retry-After 与在途任务数，不要并发重复刷新 |
 | 站点为空/过期 | 核对 ICAO、报告时刻与 204；看保留的最近一条历史观测 |
-| 颜色/位置/风向异常 | 用已知样点与反经线核对；点查返回气象风来向，粒子箭头表示吹往方向 |
-| 区域场被拉伸到全球 | 区域场（HRRR）走独立 bbox 贴片路径；确认 frame manifest 带正确 bbox |
-| 实时事件不显示 | 看 `/api/v1/realtime/summary` 与对应源 freshness；确认 60s 轮询执行 |
+| 卫星轨道为空 | CelesTrak 可能 503；确认 `air-quality`/`celestrak` 源状态 |
+| 颜色/位置/风向异常 | 用已知样点与反经线核对；点查显示气象来向，粒子箭头表示吹往方向 |
+| 区域场被拉伸到全球 | HRRR 走独立 bbox 贴片路径；确认 manifest 带正确 bbox |
 | 3D 体积云不显示 | 需 WebGL2；确认左侧开关与云密度；该图层是 RH 代理，不是真实云水 |
 
-## 5. 导出与清理
+## 7. 导出与清理
 
-- 点位数值：在地球上点选任意位置，右侧「点位详情」显示图层值、单位与有效时刻；
-  也可 `GET /api/v1/sample?frame_id=...&lon=...&lat=...`。
+- 点位数值：点击地球，右侧详情面板显示数值、单位与有效时刻。
 - 资产（格网二进制、PNG、体数据）通过 `/api/v1/assets/{asset_id}` 交付，带 ETag 与 immutable 缓存头。
 - 清理前先 `python -m earthsim.cli catalog cleanup --dry-run`；活动批次与读取中的快照受保护。
 
-## 6. 升级与备份
-
-迁移由 `migrations` 表按版本顺序在启动时执行；升级保留数据卷。备份前停止写入或做一致性快照，
-恢复后确认迁移版本与目录一致。
-
-## 7. 验证命令
+## 8. 验证命令
 
 ```bash
 # 后端（backend/ 目录）
@@ -99,8 +105,8 @@ python -m pytest -q
 
 # 前端
 cd apps/web
-npm test -- --run       # 19 passed
-npm run build           # vue-tsc + vite
+npm test -- --run
+npm run build
 ```
 
-逐条验收与证据见 [acceptance.md](acceptance.md)；数据来源见 [data-sources.md](data-sources.md)。
+逐条验收与证据见 [acceptance.md](acceptance.md)；数据来源见 [data-sources.md](data-sources.md)；项目总览见 [../README.md](../README.md)。
