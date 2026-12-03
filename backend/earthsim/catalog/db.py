@@ -5,6 +5,7 @@ recorded in the ``migrations`` table so upgrades are idempotent and repeatable.
 """
 from __future__ import annotations
 
+import shutil
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -100,6 +101,19 @@ MIGRATIONS: list[tuple[int, str]] = [
     );
     CREATE INDEX IF NOT EXISTS idx_obs_time ON observations(observed_at);
     """),
+    (2, """
+    DELETE FROM assets
+    WHERE frame_id IN (
+        SELECT frame_id FROM frames
+        WHERE layer_id IN ('ocean_current', 'ocean_mask', 'ocean_sst')
+    );
+    DELETE FROM frames
+    WHERE layer_id IN ('ocean_current', 'ocean_mask', 'ocean_sst');
+    DELETE FROM active_snapshots WHERE dataset_id = 'noaa-rtofs';
+    DELETE FROM snapshots WHERE dataset_id = 'noaa-rtofs';
+    DELETE FROM datasets WHERE dataset_id = 'noaa-rtofs';
+    DELETE FROM source_status WHERE source_id = 'noaa_rtofs';
+    """),
 ]
 
 
@@ -118,6 +132,19 @@ def connect(path: Path | None = None) -> sqlite3.Connection:
     con.execute("PRAGMA busy_timeout=30000")
     con.execute("PRAGMA synchronous=NORMAL")
     return con
+
+
+def _remove_legacy_rtofs_files() -> None:
+    """Remove the leftover unpublished RTOFS snapshot assets from disk."""
+    root = get_settings().data_root
+    derived = root / "derived"
+    if not derived.exists():
+        return
+    for path in derived.glob("noaa-rtofs-*"):
+        if path.is_dir():
+            shutil.rmtree(path, ignore_errors=True)
+        elif path.is_file():
+            path.unlink(missing_ok=True)
 
 
 def _statements(sql: str) -> list[str]:
@@ -146,6 +173,7 @@ def migrate(path: Path | None = None) -> list[int]:
                 con.execute(statement)
             con.execute("INSERT INTO migrations(version) VALUES (?)", (version,))
             applied.append(version)
+        _remove_legacy_rtofs_files()
         con.execute("COMMIT")
     except Exception:
         try:
