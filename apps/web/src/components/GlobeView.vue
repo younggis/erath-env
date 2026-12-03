@@ -389,6 +389,7 @@ onMounted(async () => {
   renderer.setBloom(store.state.bloom)
   renderer.setBloomStrength(store.state.bloomStrength)
   renderer.setTilesEnabled(store.state.hdTiles)
+  renderer.setTileSource(store.state.tileSource)
   renderer.setSimulationTime(store.state.simTime ? new Date(store.state.simTime) : null)
   store.state.sunInfo = { ...renderer.subSolarPoint }
   // NDBC buoy overlay is independent of the selected forecast layer.
@@ -545,6 +546,7 @@ watch(() => store.state.bloom, v => renderer?.setBloom(v))
 watch(() => store.state.bloomStrength, v => renderer?.setBloomStrength(v))
 watch(() => store.state.simTime, v => renderer?.setSimulationTime(v ? new Date(v) : null))
 watch(() => store.state.hdTiles, v => renderer?.setTilesEnabled(v))
+watch(() => store.state.tileSource, v => renderer?.setTileSource(v))
 
 function updateRealtime() {
   const e = store.state.realtimeEvents
@@ -681,7 +683,7 @@ onBeforeUnmount(() => {
     <div class="globe-stats">{{ stats }}</div>
     <div v-if="store.state.hiresInfo.active" class="hires-badge">◆ 高分辨率数据 {{ store.state.hiresInfo.resolutionKm }} km (HRRR 3km 区域模式)</div>
     <div v-if="store.state.hdTiles && store.state.tileInfo.zoom" class="tile-info">
-      卫星瓦片 z{{ store.state.tileInfo.zoom }} · {{ store.state.tileInfo.resolutionM < 10 ? store.state.tileInfo.resolutionM.toFixed(1) : Math.round(store.state.tileInfo.resolutionM) }} m/像素 · {{ store.state.tileInfo.state }}
+      卫星瓦片 z{{ store.state.tileInfo.zoom }} · {{ store.state.tileInfo.resolutionM < 10 ? store.state.tileInfo.resolutionM.toFixed(1) : Math.round(store.state.tileInfo.resolutionM) }} m/像素 · {{ store.state.tileInfo.attribution }} · {{ store.state.tileInfo.state }}
     </div>
     <div class="globe-compass"><span>N</span><b>↑</b></div>
   </div>

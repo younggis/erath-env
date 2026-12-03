@@ -109,6 +109,7 @@ const state = reactive({
   bloom: true,
   bloomStrength: 0.85,
   hdTiles: false,
+  tileSource: 'esri' as 'esri' | 'modis' | 'viirs',
   /** Automatic high-resolution data LOD (HRRR 3km over its domain). */
   autoHiRes: true,
   hiresInfo: { active: false, resolutionKm: 25, layer: '' } as { active: boolean; resolutionKm: number; layer: string },

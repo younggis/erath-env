@@ -21,7 +21,10 @@
 | USGS / OpenSky / NHC / CAMS | 地震、航班、气旋、日冕物质抛射 | 事件 | 分钟至小时 | 无需 key |
 | GDACS / EONET / FIRMS | 灾害预警、自然事件、火点 | 事件 | 小时至日 | FIRMS 需 `EARTHSIM_FIRMS_MAP_KEY` |
 | CelesTrak | 卫星 TLE、轨道与视锥 | TLE | 约 2h | 无需 key，上游可能 503 |
+| NASA EOSDIS GIBS | MODIS/VIIRS 每日真彩色卫星底图 | 全球 WMTS 瓦片，最高 9 级 | 每日 | 无需 key，需署名 |
 | Natural Earth / WRI / OpenFlights / World Bank | 河流、电厂、航线、海运密度、火山、板块、海缆 | 静态资产 | 随仓库更新 | 无需 key |
+
+Zoom Earth 去重评估：GFS、NHC、FIRMS/EONET 已接入，无需重复；DWD ICON 原始 GRIB 使用 UUID 二十面体网格，eccodes 无法直接取经纬度，需外部网格文件重插值，暂缓接入；静止卫星（GOES/Meteosat/Himawari）与全球雷达拼图复杂度高，且卫星云图此前按要求移除，暂不接入。Zoom Earth 自身条款禁止抓取/镜像其素材，因此不接入其瓦片或 API。
 
 完整访问记录、样本校验和与复跑命令见下文各节。
 

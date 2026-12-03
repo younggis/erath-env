@@ -559,6 +559,7 @@ export class EarthRenderer {
 
   /* ---------------- high-resolution tiles ---------------- */
   setTilesEnabled(v: boolean): void { this.tiles.setEnabled(v) }
+  setTileSource(id: import('./tiles').TileSourceId): void { this.tiles.setSource(id) }
   getTileStatus() { return this.tiles.getStatus() }
 
   /* ---------------- effect controls ---------------- */

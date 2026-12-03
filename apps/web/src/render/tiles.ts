@@ -1,19 +1,59 @@
-/** Two-level high-resolution satellite tiles on the globe (Esri World Imagery).
+/** Two-level satellite tiles on the globe (Esri / NASA GIBS).
  *
  * A coarse "context" patch covers the whole visible area at a lower zoom, and
  * a fine "detail" patch covers the centre at a higher zoom — a lightweight
- * LOD pyramid. This gives county/street detail in the centre while the rest of
- * the view stays sharp, without the huge tile counts of a full quadtree.
- *
- * Attribution: Esri, Maxar, Earthstar Geographics, and the GIS User Community.
+ * LOD pyramid. Sources share the same Web Mercator tile grid.
  */
 import * as THREE from 'three'
 import { GLOBE_R } from './geo'
 
-const TILE_URL = (z: number, y: number, x: number) =>
-  `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`
-const ATTRIB = 'Esri, Maxar, Earthstar Geographics'
-const MAX_ZOOM = 14
+export type TileSourceId = 'esri' | 'modis' | 'viirs'
+
+interface TileSource {
+  name: string
+  attribution: string
+  maxZoom: number
+  url: (z: number, y: number, x: number, date: string) => string
+}
+
+const gibsUrl = (layer: string) => (z: number, y: number, x: number, date: string) =>
+  `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/${layer}/default/${date}/GoogleMapsCompatible_Level9/${z}/${y}/${x}.jpeg`
+
+export const TILE_SOURCES: Record<TileSourceId, TileSource> = {
+  esri: {
+    name: 'Esri World Imagery',
+    attribution: 'Esri, Maxar, Earthstar Geographics',
+    maxZoom: 14,
+    url: (z, y, x) =>
+      `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
+  },
+  modis: {
+    name: 'NASA MODIS Terra (daily)',
+    attribution: 'NASA EOSDIS GIBS · MODIS Terra Corrected Reflectance',
+    maxZoom: 9,
+    url: gibsUrl('MODIS_Terra_CorrectedReflectance_TrueColor'),
+  },
+  viirs: {
+    name: 'NASA VIIRS SNPP (daily)',
+    attribution: 'NASA EOSDIS GIBS · VIIRS Suomi-NPP Corrected Reflectance',
+    maxZoom: 9,
+    url: gibsUrl('VIIRS_SNPP_CorrectedReflectance_TrueColor'),
+  },
+}
+
+/** Yesterday's UTC date: GIBS daily products are complete for that day. */
+export function gibsDate(now = Date.now()): string {
+  return new Date(now - 86400000).toISOString().slice(0, 10)
+}
+
+export function tileSourceUrl(id: TileSourceId, z: number, y: number, x: number, date: string): string {
+  return TILE_SOURCES[id].url(z, y, x, date)
+}
+
+export function clampTileZoom(id: TileSourceId, zoom: number): number {
+  return Math.max(0, Math.min(TILE_SOURCES[id].maxZoom, zoom))
+}
+
 const TILE_SIZE = 256
 
 interface TileKey { z: number; x: number; y: number }
@@ -68,9 +108,12 @@ export class TileLayer {
   private detail: Composite
   private cache = new Map<string, HTMLImageElement>()
   private loadSeq = 0
-  private status: TileStatus = { zoom: 0, detailZoom: 0, tiles: 0, resolutionM: 0, state: 'idle', attribution: ATTRIB }
+  private status: TileStatus = { zoom: 0, detailZoom: 0, tiles: 0, resolutionM: 0,
+    state: 'idle', attribution: TILE_SOURCES.esri.attribution }
   private enabled = false
   private lastKey = ''
+  private source: TileSourceId = 'esri'
+  private date = gibsDate()
 
   constructor() {
     // Just above the globe surface (GLOBE_R=2); must stay inside the camera's
@@ -94,12 +137,23 @@ export class TileLayer {
     if (!v) { this.context.mesh.visible = false; this.detail.mesh.visible = false }
   }
 
+  setSource(id: TileSourceId): void {
+    if (id === this.source) return
+    this.source = id
+    this.date = gibsDate()
+    this.cache.clear()
+    this.lastKey = ''
+    this.status.attribution = TILE_SOURCES[id].attribution
+  }
+
   getStatus(): TileStatus { return { ...this.status } }
 
   update(centerLon: number, centerLat: number, distance: number): void {
     if (!this.enabled) return
-    const ctxZoom = distance > 8 ? 5 : distance > 4 ? 8 : distance > 1.5 ? 10 : distance > 0.3 ? 11 : 12
-    const detZoom = distance > 8 ? 6 : distance > 4 ? 9 : distance > 1.5 ? 12 : distance > 0.3 ? 14 : MAX_ZOOM
+    const ctxZoom = clampTileZoom(this.source,
+      distance > 8 ? 5 : distance > 4 ? 8 : distance > 1.5 ? 10 : distance > 0.3 ? 11 : 12)
+    const detZoom = clampTileZoom(this.source,
+      distance > 8 ? 6 : distance > 4 ? 9 : distance > 1.5 ? 12 : distance > 0.3 ? 14 : TILE_SOURCES[this.source].maxZoom)
     const ctxN = 5, detN = 3
     const key = `${ctxZoom}/${detZoom}/${lon2tile(centerLon, ctxZoom)}/${lat2tile(centerLat, ctxZoom)}`
     if (key === this.lastKey) return
@@ -111,7 +165,8 @@ export class TileLayer {
                      cz: number, cn: number, dz: number, dn: number): Promise<void> {
     const seq = ++this.loadSeq
     this.status = { zoom: cz, detailZoom: dz, tiles: 0,
-                    resolutionM: resolution(dz, centerLat), state: 'loading', attribution: ATTRIB }
+                    resolutionM: resolution(dz, centerLat), state: 'loading',
+                    attribution: TILE_SOURCES[this.source].attribution }
     const ctxKeys = this.tileKeys(centerLon, centerLat, cz, cn)
     const detKeys = this.tileKeys(centerLon, centerLat, dz, dn)
     this.status.tiles = ctxKeys.length + detKeys.length
@@ -182,7 +237,28 @@ export class TileLayer {
     c.mesh.visible = true
   }
 
-  private getTile(k: TileKey, retry = 1): Promise<HTMLImageElement | null> {
+  /** GIBS can serve a valid HTTP 200 image that is entirely black for a
+   *  missing daily product. Reject those so no black squares appear on the globe. */
+  private isBlank(img: HTMLImageElement): boolean {
+    if (this.source === 'esri') return false
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 8
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return false
+    ctx.drawImage(img, 0, 0, 8, 8)
+    const d = ctx.getImageData(0, 0, 8, 8).data
+    let sum = 0
+    for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2]
+    return sum / (64 * 3) < 6
+  }
+
+  private previousDate(date: string): string {
+    const d = new Date(`${date}T00:00:00Z`)
+    d.setUTCDate(d.getUTCDate() - 1)
+    return d.toISOString().slice(0, 10)
+  }
+
+  private getTile(k: TileKey, retry = 1, date = this.date): Promise<HTMLImageElement | null> {
     const ck = keyOf(k)
     const cached = this.cache.get(ck)
     if (cached?.complete) return Promise.resolve(cached)
@@ -190,19 +266,22 @@ export class TileLayer {
       const img = new Image()
       img.crossOrigin = 'anonymous'
       img.onload = () => {
+        if (this.isBlank(img)) {
+          if (retry > 0) { this.getTile(k, retry - 1, this.previousDate(date)).then(resolve); return }
+          resolve(null); return
+        }
         this.cache.set(ck, img)
         if (this.cache.size > 200) { const f = this.cache.keys().next().value; if (f) this.cache.delete(f) }
         resolve(img)
       }
       img.onerror = () => {
         if (retry > 0) {
-          const i2 = new Image(); i2.crossOrigin = 'anonymous'
-          i2.onload = () => { this.cache.set(ck, i2); resolve(i2) }
-          i2.onerror = () => resolve(null)
-          i2.src = TILE_URL(k.z, k.y, k.x) + `?r=${Date.now()}`
+          const url = tileSourceUrl(this.source, k.z, k.y, k.x, date)
+          img.src = this.source === 'esri' ? `${url}?r=${Date.now()}` : url
+          retry = 0
         } else resolve(null)
       }
-      img.src = TILE_URL(k.z, k.y, k.x)
+      img.src = tileSourceUrl(this.source, k.z, k.y, k.x, date)
     })
   }
 

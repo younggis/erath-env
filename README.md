@@ -32,7 +32,7 @@
 | Night-side effects | NASA Black Marble city lights, golden shipping lanes, glowing flight arcs, real sun-driven terminator ([screenshot](docs/shots/hero-night.png)) |
 | Human infrastructure | 34,935 power plants as capacity-scaled pillars, 4,000 flight routes, 1,633 rivers, submarine cables, airports/buoys ([screenshot](docs/shots/hero-layers.png)) |
 | Realtime events | Earthquakes, flights, cyclones, CME, aurora, solar wind, GDACS/EONET hazards, FIRMS fires, satellite orbits ([screenshot](docs/shots/hero-realtime.png)) |
-| Close-up detail | Esri World Imagery LOD tiles, HRRR 3 km over CONUS, local DEM exaggeration, click-to-query forecast cards ([screenshot](docs/shots/07-county-zoom.png)) |
+| Close-up detail | Esri World Imagery or NASA GIBS MODIS/VIIRS daily imagery LOD tiles, HRRR 3 km over CONUS, local DEM exaggeration, click-to-query forecast cards ([screenshot](docs/shots/07-county-zoom.png)) |
 
 ## Quick start
 
@@ -86,6 +86,7 @@ npm run build   # writes apps/web/dist, served by FastAPI
 | CAMS via Open-Meteo | AOD / dust / PM2.5 | 5° downsampled visualization; IP quota may apply |
 | GEFS 0.5° | Ensemble mean / spread / probability | Probability is a Gaussian approximation |
 | AWC METAR, NDBC, OpenAQ | Stations, buoys, air quality | OpenAQ requires a free API key |
+| NASA EOSDIS GIBS | MODIS/VIIRS daily true-colour satellite basemap | Public WMTS, no key, attribution required |
 | USGS, OpenSky, NHC, GDACS, EONET, FIRMS, CelesTrak | Realtime events and orbits | Per-source freshness thresholds |
 
 Full details, URLs and attributions: [docs/data-sources.md](docs/data-sources.md).
@@ -132,7 +133,7 @@ All list endpoints are sorted and bounded; binary/JSON assets use opaque IDs wit
 
 ## Roadmap / Contributing
 
-Ideas welcome: more public climate/ocean sources, story-mode presets, shareable view links, and offline exports. See [docs/acceptance.md](docs/acceptance.md) for current verification status. Issues and pull requests are welcome — please run `pytest` and `npm test && npm run build` before submitting.
+Ideas welcome: DWD ICON global model (deferred for now — its GRIB uses a UUID icosahedral grid needing external grid remapping), story-mode presets, shareable view links, and offline exports. We do not consume Zoom Earth's tiles/API: its terms prohibit scraping/mirroring, so we integrate the same public upstream providers directly instead. See [docs/acceptance.md](docs/acceptance.md) for current verification status. Issues and pull requests are welcome — please run `pytest` and `npm test && npm run build` before submitting.
 
 ## License
 

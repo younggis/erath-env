@@ -31,7 +31,7 @@
 | 夜侧特效 | NASA Black Marble 城市灯光、海运黄金航道、航线流光、真实太阳晨昏线（[截图](docs/shots/hero-night.png)） |
 | 人文设施 | 34,935 座电厂光柱、4,000 条航线、1,633 条河流、海底光缆、机场/浮标（[截图](docs/shots/hero-layers.png)） |
 | 实时事件 | 地震、航班、气旋、CME、极光、太阳风、GDACS/EONET 灾害、FIRMS 火点、卫星轨道（[截图](docs/shots/hero-realtime.png)） |
-| 近景细节 | Esri 高清瓦片 LOD、美国 HRRR 3km、局部 DEM 夸张、点击生成预报卡（[截图](docs/shots/07-county-zoom.png)） |
+| 近景细节 | Esri 或 NASA GIBS MODIS/VIIRS 每日卫星影像 LOD、美国 HRRR 3km、局部 DEM 夸张、点击生成预报卡（[截图](docs/shots/07-county-zoom.png)） |
 
 ## 快速开始
 
@@ -85,6 +85,7 @@ npm run build   # 产物写入 apps/web/dist，由 FastAPI 托管
 | CAMS（Open-Meteo） | AOD / 沙尘 / PM2.5 | 5° 降采样可视化，可能遇到 IP 限流 |
 | GEFS 0.5° | 集合均值 / 离散度 / 概率 | 概率为高斯近似 |
 | AWC METAR、NDBC、OpenAQ | 站点、浮标、空气质量 | OpenAQ 需免费 API key |
+| NASA EOSDIS GIBS | MODIS/VIIRS 每日真彩色卫星底图 | 公共 WMTS，无需 key，需署名 |
 | USGS、OpenSky、NHC、GDACS、EONET、FIRMS、CelesTrak | 实时事件与卫星轨道 | 各源独立新鲜度阈值 |
 
 完整 URL、署名与验证记录见 [docs/data-sources.md](docs/data-sources.md)。
@@ -114,6 +115,6 @@ flowchart LR
 
 ## 贡献与许可
 
-欢迎 issue 与 PR：更多公开数据源、叙事化预设、可分享视角链接、离线导出等。提交前请运行 `pytest` 与 `npm test && npm run build`。当前验证状态见 [docs/acceptance.md](docs/acceptance.md)。
+欢迎 issue 与 PR：DWD ICON 全球模式（暂缓：其 GRIB 使用 UUID 二十面体网格，需外部网格文件重插值）、叙事化预设、可分享视角链接、离线导出等。本项目不抓取 Zoom Earth 的瓦片/API（其条款禁止抓取与镜像），而是直接接入相同的公开上游数据源。提交前请运行 `pytest` 与 `npm test && npm run build`。当前验证状态见 [docs/acceptance.md](docs/acceptance.md)。
 
 MIT 许可，见 [LICENSE](LICENSE)。数据版权归各数据提供方所有，署名见 [docs/data-sources.md](docs/data-sources.md)。

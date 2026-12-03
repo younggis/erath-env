@@ -77,6 +77,7 @@ npm run build        # 产物写入 apps/web/dist，由 FastAPI 同源托管
 | NASA FIRMS 火点 | `EARTHSIM_FIRMS_MAP_KEY` | 需要免费 MAP_KEY；未配置时 EONET 野火仍可用 |
 | CAMS 空气质量 | 无需 key | Open-Meteo 公共配额可能返回 429，稍后重试 |
 | CelesTrak 卫星 | 无需 key | 上游 503 时会使用上次持久化的 TLE |
+| NASA GIBS 卫星底图 | 无需 key | 在「高清卫星瓦片」中切换 Esri / MODIS / VIIRS，需保留署名 |
 
 ## 6. 常见诊断
 

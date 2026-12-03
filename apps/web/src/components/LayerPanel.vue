@@ -112,8 +112,14 @@ const activeBundle = computed(() => bundleKeysFor(store.state.activeLayerId))
     <label class="row"><span>🌊 海洋黄金航道夜光 (World Bank AIS)</span><input type="checkbox" v-model="store.state.showShippingLights" /></label>
     <label class="row col"><span>流动云层 <b>{{ Math.round(store.state.cloudStrength * 100) }}%</b></span>
       <input type="range" min="0" max="1" step="0.05" v-model.number="store.state.cloudStrength" /></label>
-    <label class="row"><span>高清卫星瓦片 (Esri)</span><input type="checkbox" v-model="store.state.hdTiles" /></label>
-    <p class="hint">开启后按缩放级别动态加载 Esri World Imagery 瓦片（z{{ store.state.tileInfo.zoom }}，约 {{ store.state.tileInfo.resolutionM < 10 ? store.state.tileInfo.resolutionM.toFixed(1) : Math.round(store.state.tileInfo.resolutionM) }} m/像素），可放大到区县/街道级。 imagery © Esri, Maxar。</p>
+    <label class="row"><span>高清卫星瓦片</span><input type="checkbox" v-model="store.state.hdTiles" /></label>
+    <label class="row col" v-if="store.state.hdTiles"><span>影像来源</span>
+      <select v-model="store.state.tileSource">
+        <option value="esri">Esri World Imagery（最高 14 级）</option>
+        <option value="modis">NASA MODIS Terra（每日，9 级）</option>
+        <option value="viirs">NASA VIIRS SNPP（每日，9 级）</option>
+      </select></label>
+    <p class="hint">按缩放级别动态加载瓦片（z{{ store.state.tileInfo.zoom }}，约 {{ store.state.tileInfo.resolutionM < 10 ? store.state.tileInfo.resolutionM.toFixed(1) : Math.round(store.state.tileInfo.resolutionM) }} m/像素）。署名：{{ store.state.tileInfo.attribution || '—' }}。</p>
     <label class="row"><span>电影感调色（暗角/色差）</span><input type="checkbox" v-model="store.state.cinematicGrade" /></label>
     <label class="row"><span>Bloom 辉光</span><input type="checkbox" v-model="store.state.bloom" /></label>
     <label class="row col"><span>辉光强度 <b>{{ store.state.bloomStrength.toFixed(2) }}</b></span>
