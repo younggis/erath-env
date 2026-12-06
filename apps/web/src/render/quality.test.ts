@@ -10,6 +10,8 @@ describe('rendering quality policy (pure)', () => {
     expect(QUALITY_PROFILES.medium.pixelRatioCap).toBeGreaterThan(QUALITY_PROFILES.low.pixelRatioCap)
     expect(QUALITY_PROFILES.high.cloudSteps).toBeGreaterThan(QUALITY_PROFILES.medium.cloudSteps)
     expect(QUALITY_PROFILES.medium.cloudSteps).toBeGreaterThan(QUALITY_PROFILES.low.cloudSteps)
+    expect(QUALITY_PROFILES.high.auroraSteps).toBeGreaterThan(QUALITY_PROFILES.medium.auroraSteps)
+    expect(QUALITY_PROFILES.medium.auroraSteps).toBeGreaterThan(QUALITY_PROFILES.low.auroraSteps)
     expect(QUALITY_PROFILES.high.bloomEnabled).toBe(true)
     expect(QUALITY_PROFILES.medium.bloomEnabled).toBe(true)
     expect(QUALITY_PROFILES.low.bloomEnabled).toBe(false)

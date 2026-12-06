@@ -441,9 +441,11 @@ export class EarthRenderer {
   private applyWindVisibility(): void {
     const hasSource = this.wind.hasWindSource() || this.gpuWind.hasWindSource()
     const gpu = this.gpuWindEnabled && this.gpuWind.supported
+    const showRibbons = this.windVisible && gpu && hasSource && this.trailsWanted
     this.wind.setVisible(this.windVisible && !gpu && hasSource)
     this.gpuWind.setVisible(this.windVisible && gpu && hasSource)
-    this.trails.setVisible(this.windVisible && gpu && hasSource && this.trailsWanted)
+    this.gpuWind.setPointsHidden(showRibbons)
+    this.trails.setVisible(showRibbons)
   }
 
   setWindTrailsVisible(v: boolean): void { this.trailsWanted = !!v; this.applyWindVisibility() }
@@ -588,6 +590,7 @@ export class EarthRenderer {
     this.renderer.setPixelRatio(this.pixelRatio)
     this.postfx.setPixelRatio(this.pixelRatio)
     this.volume.setSteps(profile.cloudSteps)
+    this.aurora.setSteps(profile.auroraSteps)
     this.postfx.setEnabled(profile.bloomEnabled)
     this.postfx.setStrength(profile.bloomStrength)
   }
@@ -721,9 +724,18 @@ export class EarthRenderer {
     this.gratMat.uniforms.uTime.value = this.elapsed
     if (this.gpuWindEnabled && this.gpuWind.supported) {
       this.gpuWind.update(dt)
-      if (this.trails.mesh.visible) {
-        this.trails.update(this.gpuWind.stateTexture, this.gpuWind.indexAttribute,
-          this.gpuWind.stateSize, this.gpuWind.pointsRadius, this.camera)
+      if (this.trails.isVisible()) {
+        this.trails.update(
+          this.gpuWind.stateTexture,
+          this.gpuWind.indexAttribute,
+          this.gpuWind.stateSize,
+          this.gpuWind.pointsRadius,
+          this.camera,
+          this.gpuWind.windUniforms,
+          this.gpuWind.simStep,
+          this.gpuWind.resetToken,
+          dt,
+        )
       }
     } else this.wind.update(dt)
     this.jet.update(dt)
@@ -736,8 +748,8 @@ export class EarthRenderer {
     this.hazardEvents.update(this.elapsed)
     this.fireEvents.update(this.elapsed)
     this.tracks.update(this.elapsed)
-    this.aurora.update(this.elapsed)
     const sunDir = this.atmosMat.uniforms.uSunDir.value as THREE.Vector3
+    this.aurora.update(this.elapsed, this.camera.position, sunDir)
     this.solarWind.setSunDirection(sunDir)
     this.solarWind.update(this.elapsed)
     this.volume.update(this.camera.position, sunDir, this.elapsed)

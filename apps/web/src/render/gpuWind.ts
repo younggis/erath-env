@@ -203,9 +203,11 @@ void main(){
   if (d > 1.0) discard;
   float core = exp(-d * d * 4.0);
   float t = clamp(vSpeed / 30.0, 0.0, 1.0);
-  float a = (core * 0.90 + 0.20 * (1.0 - d)) * vFade * (0.45 + 0.55 * t);
+  float a = (core * 0.85 + 0.15 * (1.0 - d)) * vFade * (0.40 + 0.50 * t);
   if (a < 0.012) discard;
-  fragColor = vec4(windColor(t) * 1.8, a * 0.9);
+  // Keep point sprites strictly below the 1.05 bloom threshold so they never strobe.
+  float gain = mix(0.62, 0.86, t);
+  fragColor = vec4(windColor(t) * gain, a * 0.68);
 }`
 
 export class GPUWindLayer {
@@ -222,6 +224,7 @@ export class GPUWindLayer {
   private data: WindData | null = null
   private hasSource = false
   private wanted = true
+  private pointsHidden = false
   private initialized = false
   private rtA!: THREE.WebGLRenderTarget
   private rtB!: THREE.WebGLRenderTarget
@@ -232,6 +235,8 @@ export class GPUWindLayer {
   private side = 1
   private width = 1
   private height = 1
+  private _simStep = 0
+  private _resetToken = 0
   private simScene = new THREE.Scene()
   private simCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   private simQuad!: THREE.Mesh
@@ -363,6 +368,7 @@ export class GPUWindLayer {
     this.write = this.rtB
     this.initialized = false
     this.uniforms.uState.value = null
+    this._resetToken++
 
     const positions = new Float32Array(this.count * 3)
     const indices = new Float32Array(this.count)
@@ -374,7 +380,13 @@ export class GPUWindLayer {
   }
 
   private applyVisibility(): void {
-    this.points.visible = this.wanted && this.hasSource && this._supported
+    this.points.visible = this.wanted && this.hasSource && this._supported && !this.pointsHidden
+  }
+
+  /** Hide point sprites while keeping GPU advection running (e.g. when ribbon trails replace them). */
+  setPointsHidden(hidden: boolean): void {
+    this.pointsHidden = !!hidden
+    this.applyVisibility()
   }
 
   private makeWindTexture(data: WindData): THREE.DataTexture | null {
@@ -479,6 +491,7 @@ export class GPUWindLayer {
     this.read = this.write
     this.write = tmp
     this.uniforms.uState.value = this.read.texture
+    this._simStep++
   }
 
   get particleCount(): number { return this.count }
@@ -486,6 +499,24 @@ export class GPUWindLayer {
   get stateSize(): THREE.Vector2 { return this.uniforms.uStateSize.value }
 
   get pointsRadius(): number { return this.radius }
+
+  get simStep(): number { return this._simStep }
+
+  get resetToken(): number { return this._resetToken }
+
+  get windUniforms(): {
+    map: THREE.Texture | null
+    grid: THREE.Vector4
+    gridN: THREE.Vector2
+    wrap: number
+  } {
+    return {
+      map: this.windTexture,
+      grid: this.uniforms.uGrid.value,
+      gridN: this.uniforms.uGridN.value,
+      wrap: this.uniforms.uWrap.value,
+    }
+  }
 
   /** Latest simulation state texture, for external effects (e.g. trails). */
   get stateTexture(): THREE.Texture | null {

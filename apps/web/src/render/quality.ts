@@ -6,6 +6,8 @@ export interface QualityProfile {
   pixelRatioCap: number
   /** Raymarch steps for the volumetric cloud layer. */
   cloudSteps: number
+  /** Raymarch steps for the volumetric aurora layer. */
+  auroraSteps: number
   /** Bloom strength; bloom is switched off entirely at the lowest tier. */
   bloomStrength: number
   bloomEnabled: boolean
@@ -15,9 +17,9 @@ export interface QualityProfile {
 export const QUALITY_TIERS: QualityTier[] = ['high', 'medium', 'low']
 
 export const QUALITY_PROFILES: Record<QualityTier, QualityProfile> = {
-  high: { pixelRatioCap: 2, cloudSteps: 64, bloomStrength: 0.55, bloomEnabled: true },
-  medium: { pixelRatioCap: 1.5, cloudSteps: 40, bloomStrength: 0.42, bloomEnabled: true },
-  low: { pixelRatioCap: 1, cloudSteps: 24, bloomStrength: 0.35, bloomEnabled: false },
+  high: { pixelRatioCap: 2, cloudSteps: 64, auroraSteps: 22, bloomStrength: 0.55, bloomEnabled: true },
+  medium: { pixelRatioCap: 1.5, cloudSteps: 40, auroraSteps: 15, bloomStrength: 0.42, bloomEnabled: true },
+  low: { pixelRatioCap: 1, cloudSteps: 24, auroraSteps: 10, bloomStrength: 0.35, bloomEnabled: false },
 }
 
 /** 3-second EMA. FPS samples arrive about once per second. */
