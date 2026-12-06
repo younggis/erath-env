@@ -23,6 +23,7 @@ DATASETS = {
     "noaa-wave": ("noaa_wave", "forecast", "init_time", "gfs_stale_after_hours", "hours"),
     "noaa-oisst": ("noaa_oisst", "forecast", "init_time", "oisst_stale_after_hours", "hours"),
     "cams-air-quality": ("cams", "forecast", "init_time", "cams_stale_after_hours", "hours"),
+    "nasa-geos-cf": ("nasa_geos_cf", "forecast", "init_time", "geos_cf_stale_after_hours", "hours"),
     "noaa-gefs": ("noaa_gefs", "forecast", "init_time", "gfs_stale_after_hours", "hours"),
     "noaa-ndbc": ("noaa_ndbc", "observation", "observed_end", "ndbc_stale_after_minutes", "minutes"),
     "openaq-air-quality": ("openaq", "observation", "observed_end", "openaq_stale_after_hours", "hours"),

@@ -58,13 +58,14 @@ def cmd_sources(args) -> int:
             result["metar"] = f"error: {e}"
         print(json.dumps(result, ensure_ascii=False, indent=2))
     elif args.action == "refresh":
-        from .ingest import cables, cams, firms, gefs, hrrr, ifs, ndbc, oisst, openaq, realtime, satellites, tectonics, volume, wave
+        from .ingest import cables, cams, firms, gefs, geos_cf, hrrr, ifs, ndbc, oisst, openaq, realtime, satellites, tectonics, volume, wave
         fn = {"noaa_gfs": gfs.refresh,
               "hrrr": hrrr.refresh, "ecmwf_ifs": ifs.refresh,
               "gfs_volume": volume.refresh,
               "noaa_wave": wave.refresh,
               "noaa_oisst": oisst.refresh,
               "cams": cams.refresh,
+              "nasa_geos_cf": geos_cf.refresh,
               "noaa_gefs": gefs.refresh,
               "noaa_ndbc": ndbc.refresh,
               "nasa_firms": firms.refresh,

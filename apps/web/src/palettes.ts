@@ -74,7 +74,7 @@ export const RANGES: Record<string, [number, number]> = {
   ifs_tp: [0, 0.05], ifs_sd: [0, 0.5], ifs_tcwv: [0, 60], ifs_ssrd: [0, 30000000],
   wave_height: [0, 12], wave_period: [0, 20], wave_direction: [0, 360], wave_drift: [0, 8],
   sst: [-2, 35],
-  cams_aod: [0, 2], cams_dust: [0, 80], cams_pm25: [0, 80],
+  cams_aod: [0, 2], cams_dust: [0, 80], cams_pm25: [0, 80], geos_pm25: [0, 80],
   gefs_wind10_mean: [0, 35], gefs_wind10_spread: [0, 8],
   gefs_temp2m_mean: [-40, 45], gefs_temp2m_spread: [0, 8], gefs_wind_prob: [0, 100],
 }

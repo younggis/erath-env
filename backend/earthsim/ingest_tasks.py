@@ -8,7 +8,7 @@ from typing import Callable
 
 from .catalog import repository as repo
 from .freshness import assess
-from .ingest import cables, cams, disasters, gefs, gfs, metar, hrrr, ifs, ndbc, oisst, openaq, realtime, satellites, tectonics, volume, wave
+from .ingest import cables, cams, disasters, gefs, geos_cf, gfs, metar, hrrr, ifs, ndbc, oisst, openaq, realtime, satellites, tectonics, volume, wave
 from .fields.timeutil import to_iso
 
 TASKS: dict[str, dict] = {}
@@ -22,6 +22,7 @@ _FUNCTIONS: dict[str, Callable] = {
     "noaa_wave": wave.refresh,
     "noaa_oisst": oisst.refresh,
     "cams": cams.refresh,
+    "nasa_geos_cf": geos_cf.refresh,
     "noaa_gefs": gefs.refresh,
     "noaa_ndbc": ndbc.refresh,
     "openaq": openaq.refresh,

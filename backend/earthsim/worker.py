@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 
 from .config import get_settings
 from .catalog import repository as repo
-from .ingest import cables, disasters, gefs, gfs, metar, ifs, ndbc, oisst, openaq, realtime, satellites, volume, wave
+from .ingest import cables, disasters, gefs, geos_cf, gfs, metar, ifs, ndbc, oisst, openaq, realtime, satellites, volume, wave
 
 log = logging.getLogger("earthsim.worker")
 _stop = False
@@ -36,6 +36,7 @@ def run_once(settings) -> None:
         ("gfs_volume", settings.gfs_poll_seconds, volume.refresh),
         ("noaa_wave", settings.gfs_poll_seconds, wave.refresh),
         ("noaa_oisst", settings.gfs_poll_seconds, oisst.refresh),
+        ("nasa_geos_cf", settings.gfs_poll_seconds, geos_cf.refresh),
         ("noaa_gefs", settings.gfs_poll_seconds, gefs.refresh),
         ("noaa_ndbc", settings.realtime_poll_seconds, ndbc.refresh),
         ("openaq", settings.gfs_poll_seconds, openaq.refresh),
@@ -76,6 +77,7 @@ def main() -> None:
             ("gfs_volume", volume.refresh),
             ("noaa_wave", wave.refresh),
             ("noaa_oisst", oisst.refresh),
+            ("nasa_geos_cf", geos_cf.refresh),
             ("noaa_gefs", gefs.refresh),
             ("noaa_ndbc", ndbc.refresh),
             ("openaq", openaq.refresh),
@@ -94,6 +96,7 @@ def main() -> None:
         intervals = [settings.gfs_poll_seconds, settings.metar_poll_seconds,
                      settings.gfs_poll_seconds, settings.gfs_poll_seconds,
                      settings.gfs_poll_seconds, settings.gfs_poll_seconds,
+                     settings.gfs_poll_seconds,       # nasa_geos_cf
                      settings.gfs_poll_seconds,
                      settings.realtime_poll_seconds,  # noaa_ndbc
                      settings.gfs_poll_seconds,       # openaq

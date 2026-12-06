@@ -72,6 +72,7 @@ class Settings:
     gfs_stale_after_hours: int = 13
     oisst_stale_after_hours: int = 480  # AVHRR-only analysis lags ~2 weeks
     cams_stale_after_hours: int = 24
+    geos_cf_stale_after_hours: int = 48
     firms_min_frp_mw: float = 10.0
     lightning_window_minutes: int = 20
     lightning_max_strikes: int = 5000
@@ -139,6 +140,7 @@ class Settings:
             gfs_stale_after_hours=int(g("EARTHSIM_GFS_STALE_AFTER_HOURS", ing.get("gfs_stale_after_hours", 13), int)),
             oisst_stale_after_hours=int(g("EARTHSIM_OISST_STALE_AFTER_HOURS", ing.get("oisst_stale_after_hours", 480), int)),
             cams_stale_after_hours=int(g("EARTHSIM_CAMS_STALE_AFTER_HOURS", ing.get("cams_stale_after_hours", 24), int)),
+            geos_cf_stale_after_hours=int(g("EARTHSIM_GEOS_CF_STALE_AFTER_HOURS", ing.get("geos_cf_stale_after_hours", 48), int)),
             firms_min_frp_mw=float(g("EARTHSIM_FIRMS_MIN_FRP_MW", ing.get("firms_min_frp_mw", 10.0), float)),
             lightning_window_minutes=int(g("EARTHSIM_LIGHTNING_WINDOW_MINUTES", ing.get("lightning_window_minutes", 20), int)),
             lightning_max_strikes=int(g("EARTHSIM_LIGHTNING_MAX_STRIKES", ing.get("lightning_max_strikes", 5000), int)),

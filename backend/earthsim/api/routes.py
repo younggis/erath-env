@@ -65,6 +65,7 @@ LAYER_INFO: dict[str, dict] = {
     "cams_aod": {"label": "CAMS 全球气溶胶光学厚度", "unit": "1", "display_unit": "AOD", "palette": "aod", "kind": "forecast", "layer_type": "scalar"},
     "cams_dust": {"label": "CAMS 全球沙尘浓度", "unit": "ug/m3", "display_unit": "μg/m³", "palette": "dust", "kind": "forecast", "layer_type": "scalar"},
     "cams_pm25": {"label": "CAMS 全球 PM2.5", "unit": "ug/m3", "display_unit": "μg/m³", "palette": "pm25", "kind": "forecast", "layer_type": "scalar"},
+    "geos_pm25": {"label": "NASA GEOS-CF 全球 PM2.5 (0.25°)", "unit": "ug/m3", "display_unit": "μg/m³", "palette": "pm25", "kind": "forecast", "layer_type": "scalar"},
     "gefs_wind10_mean": {"label": "GEFS 10m 风集合均值", "unit": "m/s", "display_unit": "m/s", "palette": "wind", "kind": "forecast", "layer_type": "vector"},
     "gefs_wind10_spread": {"label": "GEFS 10m 风集合离散度", "unit": "m/s", "display_unit": "m/s", "palette": "spread", "kind": "forecast", "layer_type": "scalar"},
     "gefs_temp2m_mean": {"label": "GEFS 2m 气温集合均值", "unit": "K", "display_unit": "°C", "palette": "temperature", "kind": "forecast", "layer_type": "scalar"},

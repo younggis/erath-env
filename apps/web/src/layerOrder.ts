@@ -19,8 +19,8 @@ export const LAYER_ORDER: readonly string[] = [
   // Ensemble uncertainty.
   'gefs_temp2m_mean', 'gefs_temp2m_spread',
   'gefs_wind10_mean', 'gefs_wind10_spread', 'gefs_wind_prob',
-  // Atmospheric composition (published once upstream quota recovers).
-  'cams_pm25', 'cams_aod', 'cams_dust',
+  // Atmospheric composition (0.25° NASA GEOS-CF + 5° Open-Meteo CAMS).
+  'geos_pm25', 'cams_pm25', 'cams_aod', 'cams_dust',
 ]
 
 /** Stable sort: known ids follow LAYER_ORDER, unknown ids keep catalog order
